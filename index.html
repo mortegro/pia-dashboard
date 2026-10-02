@@ -108,6 +108,27 @@
             </div>
           </div>
         </section>
+
+        <section class="card mt-4">
+          <div class="card-body">
+            <h6 class="card-title mb-3">Zusammenfassung Leistungen P*</h6>
+            <p id="detailLeistungSummaryEmpty" class="text-secondary text-center py-3 mb-0 hidden">Keine P-Leistungen fuer diese Filter.</p>
+            <div class="table-scroll">
+              <table id="detailLeistungSummary" class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Leistung</th>
+                    <th>Beschreibung</th>
+                    <th class="text-end">Anzahl (Summe Mengen)</th>
+                    <th class="text-end">Summe Erlöse (€)</th>
+                  </tr>
+                </thead>
+                <tbody id="detailLeistungSummaryBody"></tbody>
+                <tfoot id="detailLeistungSummaryFoot" class="fw-semibold"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section id="chartView" class="hidden">

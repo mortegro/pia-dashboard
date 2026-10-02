@@ -211,13 +211,13 @@
     const colMinuten = header.indexOf("Minuten");
     const colBeschreibung = header.indexOf("Leistungsbeschreibung");
 
+    // keyed by the exact Geb.Nr. string: leading zeros distinguish
+    // Kinder- und Jugendpsychiatrie (e.g. "0170") from Erwachsenenpsychiatrie ("170")
     const map = new Map();
     for (let i = 1; i < lines.length; i++) {
       const cols = lines[i].split(";");
-      const gebNrRaw = cols[colGebNr];
-      if (gebNrRaw == null || gebNrRaw.trim() === "") continue;
-      const gebNr = parseInt(gebNrRaw, 10);
-      if (isNaN(gebNr)) continue;
+      const gebNr = (cols[colGebNr] || "").trim();
+      if (!/^\d+$/.test(gebNr)) continue;
       const priceRaw = (cols[colVerguetung] || "").trim().replace(/\./g, "").replace(",", ".");
       const verguetung = parseFloat(priceRaw);
       if (isNaN(verguetung)) continue;
@@ -234,11 +234,9 @@
   }
 
   function lookupInMap(map, leistungCode) {
-    const digits = String(leistungCode).replace(/^[^0-9]+/, "");
-    if (!digits) return null;
-    const n = parseInt(digits, 10);
-    if (isNaN(n)) return null;
-    return map.get(n) || null;
+    const digits = String(leistungCode).trim().replace(/^[^0-9]+/, "");
+    if (!/^\d+$/.test(digits)) return null;
+    return map.get(digits) || null;
   }
 
   function findTarifPeriod(date) {
@@ -451,6 +449,53 @@
     el("detailPageLabel").textContent = `Seite ${state.detail.page + 1} / ${pageCount}`;
     el("detailPrevPage").disabled = state.detail.page <= 0;
     el("detailNextPage").disabled = state.detail.page >= pageCount - 1;
+
+    renderLeistungSummary(filtered);
+  }
+
+  function renderLeistungSummary(rows) {
+    const groups = new Map();
+    rows
+      .filter((e) => e.leistung.toUpperCase().startsWith("P"))
+      .forEach((e) => {
+        const g = groups.get(e.leistung) || { leistung: e.leistung, beschreibung: "", menge: 0, amount: 0 };
+        g.menge += e.menge;
+        g.amount += e.amount;
+        if (!g.beschreibung && e.beschreibung) g.beschreibung = e.beschreibung;
+        groups.set(e.leistung, g);
+      });
+    // numeric collation treats "P0170" and "P170" as equal; tie-break on the raw code
+    const list = [...groups.values()].sort(
+      (a, b) =>
+        a.leistung.localeCompare(b.leistung, "de", { numeric: true }) ||
+        (a.leistung < b.leistung ? -1 : a.leistung > b.leistung ? 1 : 0)
+    );
+
+    const tbody = el("detailLeistungSummaryBody");
+    const tfoot = el("detailLeistungSummaryFoot");
+    tbody.innerHTML = "";
+    tfoot.innerHTML = "";
+    const addRow = (parent, vals) => {
+      const tr = document.createElement("tr");
+      vals.forEach((val, i) => {
+        const td = document.createElement("td");
+        td.textContent = val;
+        if (i >= 2) td.className = "text-end";
+        tr.appendChild(td);
+      });
+      parent.appendChild(tr);
+    };
+    list.forEach((g) => addRow(tbody, [g.leistung, g.beschreibung || "–", g.menge, fmtEuro(g.amount)]));
+    if (list.length) {
+      addRow(tfoot, [
+        "Gesamt",
+        "",
+        list.reduce((s, g) => s + g.menge, 0),
+        fmtEuro(list.reduce((s, g) => s + g.amount, 0))
+      ]);
+    }
+    el("detailLeistungSummaryEmpty").classList.toggle("hidden", list.length > 0);
+    el("detailLeistungSummary").classList.toggle("hidden", list.length === 0);
   }
 
   function renderEmployeeList() {
