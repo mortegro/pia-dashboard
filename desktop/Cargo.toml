@@ -8,7 +8,9 @@ gpui-kit = "0.7.0"
 # Matches the GPUI release pinned by gpui-kit. `runtime_shaders` compiles Metal
 # shaders at runtime so full Xcode isn't required (Command Line Tools suffice).
 gpui-pre-platform = { version = "=0.3.7", features = ["runtime_shaders"] }
-gpui-annotations = { path = "/Users/matthias/devBench/gpui-local/crates/gpui-annotations" }
+# Vendored copy of gpui-local/crates/gpui-annotations so CI can build without
+# that checkout; sync changes from there by copying the crate over.
+gpui-annotations = { path = "vendor/gpui-annotations" }
 calamine = { version = "0.36.1", features = ["dates"] }
 rfd = "0.17"
 chrono = "0.4"

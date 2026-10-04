@@ -1,6 +1,9 @@
 //! Entry point: boot GPUI Kit, register actions/keymap, open the main window.
 //! Keep this file thin; domain state lives in `model`, UI in `views`.
 
+// Release builds on Windows are GUI apps: no console window behind the app.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use pia_dashboard::{actions, app_icon, assets, settings::Settings, views, views::Workspace};
 
 use gpui_kit::component::TitleBar;

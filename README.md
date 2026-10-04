@@ -51,6 +51,10 @@ scripts/bundle-macos.sh     # release build → target/bundle/PIA Dashboard.app
 
 The app icon's source is `desktop/assets/app-icon.svg`. `scripts/make-icon.sh` (needs `rsvg-convert` from `librsvg`) renders it into the committed `AppIcon.icns`, which the `.app` bundle uses, and `app-icon.png`, which a bare `cargo run` sets as its Dock icon. Re-run the script after editing the SVG.
 
+Windows builds come from GitHub Actions (`.github/workflows/windows.yml`, runs on pushes to `main` touching `desktop/`, on `v*` tags, or manually via "Run workflow"): download `pia-dashboard-windows-x64` from the run's artifacts. GPUI compiles its Windows shaders with `fxc.exe` from the Windows SDK, so the build needs a Windows host and cannot be cross-compiled from macOS.
+
+`desktop/vendor/gpui-annotations` is a copy of `gpui-local/crates/gpui-annotations`, vendored so CI builds without that checkout. After changing the crate there, copy it over again.
+
 Load an export with ⌘O or by dropping the file onto the window. `.xls`, `.xlsx`, `.xlsm`, `.xlsb` and `.ods` are read; the SpreadsheetML 2003 `.xml` format is not supported in the desktop app.
 
 The header holds the Zeitraum switcher: W/M/Q/J (Woche, Monat, Quartal, Jahr; default Monat) and the arrows around the current period. The loaded file name shows in the tooltip of the ⓘ button next to the title.

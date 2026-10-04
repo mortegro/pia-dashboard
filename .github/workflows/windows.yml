@@ -1,0 +1,41 @@
+# Release build of the desktop app (desktop/) on Windows. GPUI compiles its
+# HLSL shaders with fxc.exe from the Windows SDK at build time, which only a
+# Windows host can do, so this cannot be cross-compiled from macOS.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pia-dashboard-windows-x64
+          path: desktop/target/release/pia-dashboard.exe
+          if-no-files-found: error
