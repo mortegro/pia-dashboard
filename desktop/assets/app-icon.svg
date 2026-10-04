@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- macOS icon grid: 824×824 squircle centred on the 1024 canvas, room for the drop shadow. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fcd34d"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.30"/>
+    </filter>
+    <filter id="barShadow" x="-30%" y="-10%" width="160%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0b1a4a" flood-opacity="0.35"/>
+    </filter>
+    <clipPath id="bar1"><rect x="262" y="500" width="96" height="248" rx="24"/></clipPath>
+    <clipPath id="bar2"><rect x="398" y="400" width="96" height="348" rx="24"/></clipPath>
+    <clipPath id="bar3"><rect x="534" y="450" width="96" height="298" rx="24"/></clipPath>
+    <clipPath id="bar4"><rect x="670" y="300" width="96" height="448" rx="24"/></clipPath>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sheen)"/>
+  </g>
+
+  <!-- Stacked bars, like the Verlauf chart: Leistungen per period, one colour per Mitarbeiter. -->
+  <g filter="url(#barShadow)">
+    <g clip-path="url(#bar1)">
+      <rect x="262" y="500" width="96" height="248" fill="#ffffff"/>
+      <rect x="262" y="500" width="96" height="92" fill="url(#accent)"/>
+      <rect x="262" y="592" width="96" height="10" fill="#1e40af" opacity="0.35"/>
+    </g>
+    <g clip-path="url(#bar2)">
+      <rect x="398" y="400" width="96" height="348" fill="#ffffff"/>
+      <rect x="398" y="400" width="96" height="130" fill="url(#accent)"/>
+      <rect x="398" y="530" width="96" height="10" fill="#1e40af" opacity="0.35"/>
+    </g>
+    <g clip-path="url(#bar3)">
+      <rect x="534" y="450" width="96" height="298" fill="#ffffff"/>
+      <rect x="534" y="450" width="96" height="104" fill="url(#accent)"/>
+      <rect x="534" y="554" width="96" height="10" fill="#1e40af" opacity="0.35"/>
+    </g>
+    <g clip-path="url(#bar4)">
+      <rect x="670" y="300" width="96" height="448" fill="#ffffff"/>
+      <rect x="670" y="300" width="96" height="170" fill="url(#accent)"/>
+      <rect x="670" y="470" width="96" height="10" fill="#1e40af" opacity="0.35"/>
+    </g>
+  </g>
+
+  <!-- Baseline -->
+  <rect x="230" y="772" width="564" height="14" rx="7" fill="#ffffff" opacity="0.55"/>
+</svg>

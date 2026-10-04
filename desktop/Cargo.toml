@@ -1,0 +1,33 @@
+[package]
+name = "pia-dashboard"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gpui-kit = "0.7.0"
+# Matches the GPUI release pinned by gpui-kit. `runtime_shaders` compiles Metal
+# shaders at runtime so full Xcode isn't required (Command Line Tools suffice).
+gpui-pre-platform = { version = "=0.3.7", features = ["runtime_shaders"] }
+gpui-annotations = { path = "/Users/matthias/devBench/gpui-local/crates/gpui-annotations" }
+calamine = { version = "0.36.1", features = ["dates"] }
+rfd = "0.17"
+chrono = "0.4"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+dirs = "7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+# Dock icon for `cargo run` (src/app_icon.rs). Same versions gpui-pre-macos already uses.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSImage", "NSResponder"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSData"] }
+
+[dev-dependencies]
+gpui-kit = { version = "0.7.0", features = ["test-support"] }
+tempfile = "3"
+parking_lot = "0.12"
+
+[profile.dev.package."*"]
+opt-level = 2 # keep deps (gpui) fast in debug builds
