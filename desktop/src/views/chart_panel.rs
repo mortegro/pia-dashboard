@@ -1,5 +1,5 @@
-//! Verlauf tab: one stacked column per sub-period (a segment per employee) and a legend.
-//! Port of `renderChartView` in `js/app.js`.
+//! Verlauf chart of the Übersicht: one stacked column per sub-period (a segment per
+//! employee) and a legend. Port of `renderChartView` in `js/app.js`.
 
 use std::collections::BTreeSet;
 
@@ -16,7 +16,7 @@ use crate::model::dashboard::{ChartBar, Dashboard};
 
 const CHART_HEIGHT: f32 = 320.;
 
-/// Renders the Verlauf tab for the dashboard's current period and selection.
+/// Renders the Verlauf chart for the dashboard's current period and selection.
 pub fn render(dashboard: &Dashboard, cx: &App) -> impl IntoElement + use<> {
     let theme = cx.theme();
     let hint = |id: &'static str, text: &'static str| {
@@ -41,19 +41,15 @@ pub fn render(dashboard: &Dashboard, cx: &App) -> impl IntoElement + use<> {
         Some(bars) => charts(&bars, &dashboard.employees, cx).into_any_element(),
     };
 
-    v_flex()
+    div()
         .id("chart-view")
         .test_support()
         .p_4()
-        .child(
-            div()
-                .p_4()
-                .rounded(theme.radius_lg)
-                .border_1()
-                .border_color(theme.border)
-                .child(body),
-        )
-        .annotation_scope("Workspace/Chart")
+        .rounded(theme.radius_lg)
+        .border_1()
+        .border_color(theme.border)
+        .child(body)
+        .annotation_scope("Workspace/Overview/Chart")
 }
 
 fn charts(bars: &[ChartBar], all_employees: &[String], cx: &App) -> impl IntoElement + use<> {

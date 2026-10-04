@@ -35,7 +35,7 @@ fn loading_entries_shows_overview_and_filters(cx: &mut TestAppContext) {
 
     // Default granularity is Monat, current period the last month, März (entries 3-6).
     let expected = sample_dashboard().overview();
-    assert_eq!(expected.total, 4, "fixture doc: 4 Leistungen in March");
+    assert_eq!(expected.rows.len(), 2, "fixture doc: both employees work in March");
 
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
@@ -43,12 +43,10 @@ fn loading_entries_shows_overview_and_filters(cx: &mut TestAppContext) {
         // The file name lives only in the info button's tooltip.
         assert!(window.find("file-info").visible());
         assert!(window.try_find("empty-state").is_none());
-        assert_eq!(window.find("stat-total").label(), Some("4"));
         assert_eq!(
             window.find("stat-amount").label(),
             Some(fmt_euro(expected.total_amount).as_str())
         );
-        assert_eq!(window.find("stat-active").label(), Some("2"));
         assert!(window.find("filter-panel").visible());
         assert_eq!(window.find("employee-count").label(), Some("(2/2)"));
         assert!(window.find("row-emp-0").visible());
@@ -61,6 +59,10 @@ fn deselecting_an_employee_updates_overview(cx: &mut TestAppContext) {
     boot(cx);
     let (handle, workspace, _temp) = open_workspace(cx);
     load_sample(cx, handle, &workspace);
+    // "AB" (emp-0) is gone; "CD" keeps its two Leistungen of March.
+    let mut only_cd = sample_dashboard();
+    only_cd.set_selected("AB", false);
+    let expected = fmt_euro(only_cd.overview().total_amount);
 
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
@@ -71,9 +73,9 @@ fn deselecting_an_employee_updates_overview(cx: &mut TestAppContext) {
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         assert_eq!(window.find("employee-count").label(), Some("(1/2)"));
-        assert_eq!(window.find("stat-active").label(), Some("1"));
-        // "AB" (emp-0) is gone; "CD" keeps its two Leistungen of March.
-        assert_eq!(window.find("stat-total").label(), Some("2"));
+        assert_eq!(window.find("stat-amount").label(), Some(expected.as_str()));
+        assert_eq!(window.find("row-emp-0").label(), Some("CD"));
+        assert!(window.try_find("row-emp-1").is_none());
     })
     .unwrap();
 }
@@ -135,6 +137,7 @@ fn dropping_a_non_excel_file_keeps_data_and_notifies(cx: &mut TestAppContext) {
     load_sample(cx, handle, &workspace);
     let not_excel = temp.path().join("notizen.txt");
     std::fs::write(&not_excel, "keine Tabelle").unwrap();
+    let expected = fmt_euro(sample_dashboard().overview().total_amount);
 
     let position = Point::new(px(400.), px(400.));
     cx.update_window(handle, |_, window, cx| {
@@ -151,7 +154,7 @@ fn dropping_a_non_excel_file_keeps_data_and_notifies(cx: &mut TestAppContext) {
         assert_eq!(window.notifications(cx).len(), 1, "no error notification");
         assert_eq!(window.find("file-status").label(), Some(""));
         // The previously loaded week is still shown.
-        assert_eq!(window.find("stat-total").label(), Some("4"));
+        assert_eq!(window.find("stat-amount").label(), Some(expected.as_str()));
     })
     .unwrap();
 }

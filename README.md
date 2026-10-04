@@ -55,7 +55,9 @@ Load an export with ⌘O or by dropping the file onto the window. `.xls`, `.xlsx
 
 The header holds the Zeitraum switcher: W/M/Q/J (Woche, Monat, Quartal, Jahr; default Monat) and the arrows around the current period. The loaded file name shows in the tooltip of the ⓘ button next to the title.
 
-Shortcuts: ⌘1/⌘2/⌘3 switch between Übersicht, Detailtabelle and Verlauf; ⌘[ / ⌘] step to the previous/next period; ⌘⇧F shows or hides the Mitarbeiter panel; ⌘E exports the Detailtabelle as CSV; ⌘, opens the Einstellungen. Debug builds add annotation mode (⌘⇧A or ⌥⌘A): click an element and leave a note for the coding agent; notes land in `desktop/.annotations/`.
+The Übersicht shows the period's Vergütung as a headline sum, the Verlauf chart for the current period and one compact panel per Mitarbeiter (four per row) with Leistungen, Vergütung and a share bar.
+
+Shortcuts: ⌘1/⌘2 switch between Übersicht and Detailtabelle; ⌘[ / ⌘] step to the previous/next period; ⌘⇧F shows or hides the Mitarbeiter panel; ⌘E exports the Detailtabelle as CSV; ⌘, opens the Einstellungen. Debug builds add annotation mode (⌘⇧A or ⌥⌘A): click an element and leave a note for the coding agent; notes land in `desktop/.annotations/`.
 
 Vergütungstabellen: the Einstellungen dialog (⌘, or the gear button) lists every table version — the ones embedded from `pia-verträge/` at build time plus the ones in the tariff folder — with a switch to activate or deactivate each. „Tabelle importieren …“ (or dropping files onto the dialog) copies `PIA-Leistungen-Preise-YYYYMMDD-YYYYMMDD.csv` files into the tariff folder; a folder file with the same name as an embedded table replaces it. Each Leistung is priced with the active table covering its date (the latest-starting one if several overlap). If no active table covers the date, the active table with the latest start is used and the Übersicht shows a Fallback hint; with no active table at all the Vergütung is 0 €. Deactivated versions are stored as `disabled_tarife` in `settings.toml`.
 

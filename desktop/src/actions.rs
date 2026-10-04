@@ -10,7 +10,6 @@ actions!(
         ExportCsv,
         ShowOverview,
         ShowDetail,
-        ShowChart,
         PrevPeriod,
         NextPeriod,
         OpenSettings
@@ -24,7 +23,6 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("cmd-e", ExportCsv, Some("Workspace")),
         KeyBinding::new("cmd-1", ShowOverview, Some("Workspace")),
         KeyBinding::new("cmd-2", ShowDetail, Some("Workspace")),
-        KeyBinding::new("cmd-3", ShowChart, Some("Workspace")),
         KeyBinding::new("cmd-[", PrevPeriod, Some("Workspace")),
         KeyBinding::new("cmd-]", NextPeriod, Some("Workspace")),
         KeyBinding::new("cmd-,", OpenSettings, Some("Workspace")),

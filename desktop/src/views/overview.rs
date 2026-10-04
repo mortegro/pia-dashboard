@@ -1,21 +1,19 @@
 //! Übersicht tab (port of `renderDashboard` + `updateTarifStatus` in
 //! `js/app.js`): tariff banners (no active table, fallback version, unmatched
-//! codes), four stat cards and the per-employee table with share bars and a
-//! Gesamt footer.
+//! codes), the period's Vergütung as headline sum, the Verlauf chart
+//! (`chart_panel`) and one compact panel per employee with a share bar, four
+//! per row.
 
 use gpui_annotations::AnnotateExt as _;
 use gpui_kit::component::{
-    ActiveTheme as _, StyledExt as _,
-    alert::Alert,
-    h_flex,
-    progress::Progress,
-    table::{Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow},
-    v_flex,
+    ActiveTheme as _, StyledExt as _, alert::Alert, h_flex, progress::Progress, v_flex,
 };
 use gpui_kit::{
     App, InteractiveElement as _, IntoElement, ParentElement as _, SharedString,
     StatefulInteractiveElement as _, Styled as _, TestSupportExt as _, div, px,
 };
+
+use super::{chart_panel, series_color};
 
 use crate::model::dashboard::Dashboard;
 use crate::model::dates::fmt_euro;
@@ -78,152 +76,98 @@ pub fn render(dashboard: &Dashboard, cx: &App) -> impl IntoElement + use<> {
             .child(Alert::warning("tarif-warning-alert", text))
     });
 
-    let cards = h_flex()
-        .flex_wrap()
-        .gap_3()
-        .child(stat_card(
-            "stat-total",
-            overview.total.to_string(),
-            "Leistungen im Zeitraum",
-            cx,
-        ))
-        .child(stat_card(
-            "stat-amount",
-            fmt_euro(overview.total_amount),
-            "Vergütung im Zeitraum",
-            cx,
-        ))
-        .child(stat_card(
-            "stat-active",
-            overview.active.to_string(),
-            "Aktive Mitarbeiter",
-            cx,
-        ))
-        .child(stat_card(
-            "stat-avg",
-            overview.avg.clone(),
-            "Ø Leistungen / Mitarbeiter",
-            cx,
-        ));
-
-    let table_card = v_flex()
-        .p_4()
-        .rounded(theme.radius)
-        .border_1()
-        .border_color(theme.border);
-
-    let table_card = if overview.rows.is_empty() {
-        table_card.child(
+    // `aria_label` carries the value so tests (and annotations) can read it without parsing rendered text.
+    let amount = SharedString::from(fmt_euro(overview.total_amount));
+    let sum = v_flex()
+        .id("stat-amount")
+        .aria_label(amount.clone())
+        .test_support()
+        .gap_1()
+        .child(
             div()
-                .id("overview-empty")
-                .test_support()
-                .py_4()
-                .text_center()
+                .text_sm()
                 .text_color(theme.muted_foreground)
-                .child("Keine Daten für diesen Zeitraum / Filter."),
+                .child("Vergütung im Zeitraum"),
         )
-    } else {
-        let body_rows = overview.rows.iter().enumerate().map(|(i, r)| {
-            let share = if overview.max_amount > 0.0 {
-                (r.amount / overview.max_amount * 100.0) as f32
-            } else {
-                0.0
-            };
-            TableRow::new()
-                .child(
-                    TableCell::new().child(
-                        div()
-                            .id(SharedString::from(format!("row-emp-{i}")))
-                            .aria_label(r.employee.clone())
-                            .test_support()
-                            .child(r.employee.clone()),
-                    ),
-                )
-                .child(TableCell::new().text_right().child(r.count.to_string()))
-                .child(TableCell::new().text_right().child(fmt_euro(r.amount)))
-                .child(TableCell::new().child(Progress::new(("bar", i)).value(share)))
-        });
-        let total_count = overview.total.to_string();
-        let total_amount = fmt_euro(overview.total_amount);
-        table_card.child(
-            Table::new()
-                .child(
-                    TableHeader::new().child(
-                        TableRow::new()
-                            .child(TableHead::new().child(div().w_full().min_w_0().child("Mitarbeiter")))
+        .child(div().text_3xl().font_bold().child(amount));
+
+    // Four columns keep the list short; the swatch matches the employee's chart color.
+    let panels = (!overview.rows.is_empty()).then(|| {
+        div()
+            .id("employee-panels")
+            .test_support()
+            .grid()
+            .grid_cols(4)
+            .gap_3()
+            .children(overview.rows.iter().enumerate().map(|(i, r)| {
+                let share = if overview.max_amount > 0.0 {
+                    (r.amount / overview.max_amount * 100.0) as f32
+                } else {
+                    0.0
+                };
+                let color_ix = dashboard
+                    .employees
+                    .iter()
+                    .position(|e| *e == r.employee)
+                    .unwrap_or(i);
+                v_flex()
+                    .id(SharedString::from(format!("row-emp-{i}")))
+                    .aria_label(r.employee.clone())
+                    .test_support()
+                    .min_w_0()
+                    .gap_1()
+                    .px_2()
+                    .py_1p5()
+                    .rounded(theme.radius)
+                    .border_1()
+                    .border_color(theme.border)
+                    .child(
+                        h_flex()
+                            .gap_1p5()
+                            .items_center()
                             .child(
-                                TableHead::new()
-                                    .text_right()
-                                    .child(div().w_full().min_w_0().text_right().child("Anzahl Leistungen")),
+                                div()
+                                    .flex_shrink_0()
+                                    .size(px(8.))
+                                    .rounded_sm()
+                                    .bg(series_color(color_ix, cx)),
                             )
                             .child(
-                                TableHead::new()
-                                    .text_right()
-                                    .child(div().w_full().min_w_0().text_right().child("Vergütung (€)")),
-                            )
-                            .child(TableHead::new()),
-                    ),
-                )
-                .child(TableBody::new().children(body_rows))
-                .child(
-                    TableFooter::new().child(
-                        TableRow::new()
-                            .child(TableCell::new().font_semibold().child("Gesamt"))
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .text_sm()
+                                    .font_semibold()
+                                    .child(r.employee.clone()),
+                            ),
+                    )
+                    .child(
+                        h_flex()
+                            .gap_2()
+                            .items_center()
+                            .justify_between()
+                            .child(div().flex_shrink_0().text_sm().font_semibold().child(fmt_euro(r.amount)))
                             .child(
-                                TableCell::new().text_right().font_semibold().child(
-                                    div()
-                                        .id("total-count")
-                                        .aria_label(total_count.clone())
-                                        .test_support()
-                                        .child(total_count),
-                                ),
-                            )
-                            .child(
-                                TableCell::new().text_right().font_semibold().child(
-                                    div()
-                                        .id("total-amount")
-                                        .aria_label(total_amount.clone())
-                                        .test_support()
-                                        .child(total_amount),
-                                ),
-                            )
-                            .child(TableCell::new().child("–")),
-                    ),
-                ),
-        )
-    };
+                                div()
+                                    .min_w_0()
+                                    .truncate()
+                                    .text_xs()
+                                    .text_color(theme.muted_foreground)
+                                    .child(format!("{} Leistungen", r.count)),
+                            ),
+                    )
+                    .child(Progress::new(("bar", i)).value(share))
+            }))
+    });
 
     v_flex()
         .gap_4()
         .children(period_error)
         .children(fallback_info)
         .children(code_warning)
-        .child(cards)
-        .child(table_card)
+        .child(sum)
+        .child(chart_panel::render(dashboard, cx))
+        .children(panels)
         .annotation_scope("Workspace/Overview")
-}
-
-/// One headline number: large value, muted caption. `aria_label` carries the
-/// value so tests (and annotations) can read it without parsing rendered text.
-fn stat_card(id: &'static str, value: String, caption: &'static str, cx: &App) -> impl IntoElement + use<> {
-    let theme = cx.theme();
-    let value = SharedString::from(value);
-    v_flex()
-        .id(id)
-        .aria_label(value.clone())
-        .test_support()
-        .flex_1()
-        .min_w(px(180.))
-        .gap_1()
-        .p_4()
-        .rounded(theme.radius)
-        .border_1()
-        .border_color(theme.border)
-        .child(div().text_2xl().font_semibold().child(value))
-        .child(
-            div()
-                .text_sm()
-                .text_color(theme.muted_foreground)
-                .child(caption),
-        )
 }

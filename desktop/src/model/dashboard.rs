@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chrono::NaiveDate;
 
-use super::dates::{Granularity, Period, build_periods, fmt_day_full, to_fixed};
+use super::dates::{Granularity, Period, build_periods, fmt_day_full};
 use super::import::Entry;
 use super::tarif::{TarifMissing, TarifPeriod, fallback_period, resolve};
 
@@ -84,11 +84,7 @@ pub struct EmployeeStat {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Overview {
-    pub total: usize,
     pub total_amount: f64,
-    pub active: usize,
-    /// `total / active` rounded like JS `toFixed(1)`, or `"0"` without active employees.
-    pub avg: String,
     /// Sorted by amount, descending.
     pub rows: Vec<EmployeeStat>,
     pub max_amount: f64,
@@ -257,12 +253,10 @@ impl Dashboard {
     }
 
     pub fn overview(&self) -> Overview {
-        let mut total = 0usize;
         let mut order: Vec<EmployeeStat> = Vec::new();
         let mut index: HashMap<&str, usize> = HashMap::new();
         if let Some(p) = self.current_period() {
             for e in self.selected_in(p.start, p.end) {
-                total += 1;
                 let price = self.price_of(e);
                 let ix = *index.entry(e.employee.as_str()).or_insert_with(|| {
                     order.push(EmployeeStat {
@@ -280,17 +274,8 @@ impl Dashboard {
         rows.sort_by(|a, b| b.amount.partial_cmp(&a.amount).unwrap_or(Ordering::Equal));
         let total_amount: f64 = rows.iter().map(|r| r.amount).sum();
         let max_amount = rows.first().map_or(0.0, |r| r.amount);
-        let active = rows.len();
-        let avg = if active > 0 {
-            to_fixed(total as f64 / active as f64, 1)
-        } else {
-            "0".to_string()
-        };
         Overview {
-            total,
             total_amount,
-            active,
-            avg,
             rows,
             max_amount,
         }
@@ -503,9 +488,7 @@ mod tests {
     #[test]
     fn overview_counts_and_amounts_for_last_period() {
         let o = loaded().overview();
-        assert_eq!(o.total, 4);
-        assert_eq!(o.active, 2);
-        assert_eq!(o.avg, "2.0");
+        assert_eq!(o.rows.len(), 2);
         assert_eq!(o.rows[0].employee, "CD");
         assert_eq!(o.rows[0].count, 2);
         assert!(close(o.rows[0].amount, 4.0 * P0114));
@@ -517,30 +500,14 @@ mod tests {
     }
 
     #[test]
-    fn overview_avg_rounds_ties_up_like_js() {
-        let mut dash = Dashboard::new(load_tarif_periods(None, &[]));
-        let day = d(2026, 3, 3);
-        // 26 Leistungen over 8 employees: 3.25 → "3.3" (Rust's `{:.1}` would give "3.2")
-        let names = ["A", "B", "C", "D", "E", "F", "G", "H"];
-        let mut entries = Vec::new();
-        for i in 0..26 {
-            entries.push(entry(day, names[i % 8], "P0114", 1.0));
-        }
-        dash.load_entries(entries);
-        let o = dash.overview();
-        assert_eq!((o.total, o.active), (26, 8));
-        assert_eq!(o.avg, "3.3");
-    }
-
-    #[test]
     fn overview_without_selection_is_empty() {
         let mut dash = loaded();
         dash.select_none();
         let o = dash.overview();
-        assert_eq!((o.total, o.active, o.avg.as_str()), (0, 0, "0"));
+        assert_eq!(o.total_amount, 0.0);
         assert!(o.rows.is_empty());
         dash.set_selected("AB", true);
-        assert_eq!(dash.overview().active, 1);
+        assert_eq!(dash.overview().rows.len(), 1);
     }
 
     #[test]

@@ -1,4 +1,4 @@
-//! Stacked bar chart for the Verlauf tab: one column per sub-period, one segment per employee.
+//! Stacked bar chart for the Übersicht's Verlauf chart: one column per sub-period, one segment per employee.
 //! gpui-component has no stacked bars, so this is a hand-written `Plot` built from the same
 //! primitives `BarChart` uses (`Stack` for the segment ranges, `Bar` per series, `PlotAxis`,
 //! `Grid`, `Tooltip`). Port of the stacked columns in `renderChartView` (`js/app.js`).

@@ -1,9 +1,9 @@
-//! UI. `workspace` is the window root, `overview`/`detail_panel`/`chart_panel`
-//! are the three tab bodies, `period_switcher` is the Zeitraum switcher in the
-//! header and `filter_panel` is the right-hand Mitarbeiter column.
-//! `stacked_bar_chart` is the custom `Plot` the Verlauf tab
-//! draws; `settings_dialog` is the ⌘, Einstellungen dialog. This module also
-//! holds the helpers shared by all views.
+//! UI. `workspace` is the window root, `overview`/`detail_panel` are the two
+//! tab bodies (the Übersicht embeds the Verlauf chart from `chart_panel`),
+//! `period_switcher` is the Zeitraum switcher in the header and `filter_panel`
+//! is the right-hand Mitarbeiter column. `stacked_bar_chart` is the custom
+//! `Plot` the chart draws; `settings_dialog` is the ⌘, Einstellungen dialog.
+//! This module also holds the helpers shared by all views.
 
 pub mod chart_panel;
 pub mod detail_panel;
@@ -16,13 +16,12 @@ pub mod workspace;
 
 pub use workspace::Workspace;
 
-/// The three tab bodies, in tab-bar order (`View as usize` is the tab index).
+/// The two tab bodies, in tab-bar order (`View as usize` is the tab index).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum View {
     #[default]
     Overview,
     Detail,
-    Chart,
 }
 
 use gpui_kit::component::{ActiveTheme as _, Theme, ThemeMode};

@@ -28,10 +28,10 @@ use gpui_kit::{
 
 use super::detail_panel::DetailPanel;
 use super::settings_dialog::SettingsDialog;
-use super::{View, chart_panel, filter_panel, overview, period_switcher};
+use super::{View, filter_panel, overview, period_switcher};
 use crate::actions::{
-    ExportCsv, NextPeriod, OpenFile, OpenSettings, PrevPeriod, ShowChart, ShowDetail,
-    ShowOverview, ToggleFilters,
+    ExportCsv, NextPeriod, OpenFile, OpenSettings, PrevPeriod, ShowDetail, ShowOverview,
+    ToggleFilters,
 };
 use crate::model::dashboard::Dashboard;
 use crate::model::import::{Entry, read_entries};
@@ -201,7 +201,6 @@ impl Workspace {
         let view = match self.view {
             View::Overview => "Übersicht",
             View::Detail => "Detailtabelle",
-            View::Chart => "Verlauf",
         };
         BTreeMap::from([
             ("view".to_string(), view.to_string()),
@@ -317,23 +316,17 @@ impl Render for Workspace {
             let view_body: AnyElement = match self.view {
                 View::Overview => overview::render(self.dashboard.read(cx), cx).into_any_element(),
                 View::Detail => self.detail.clone().into_any_element(),
-                View::Chart => chart_panel::render(self.dashboard.read(cx), cx).into_any_element(),
             };
             let tabs = TabBar::new("view-tabs")
                 .underline()
                 .selected_index(self.view as usize)
                 .on_click(cx.listener(|this, ix: &usize, _, cx| {
-                    let view = match *ix {
-                        0 => View::Overview,
-                        1 => View::Detail,
-                        _ => View::Chart,
-                    };
+                    let view = if *ix == 0 { View::Overview } else { View::Detail };
                     this.set_view(view, cx);
                 }))
                 .children([
                     Tab::new().label("Übersicht"),
                     Tab::new().label("Detailtabelle (Prüfung)"),
-                    Tab::new().label("Verlauf"),
                 ]);
             let filters = self
                 .filters_open
@@ -411,7 +404,6 @@ impl Render for Workspace {
                 this.set_view(View::Overview, cx)
             }))
             .on_action(cx.listener(|this, _: &ShowDetail, _, cx| this.set_view(View::Detail, cx)))
-            .on_action(cx.listener(|this, _: &ShowChart, _, cx| this.set_view(View::Chart, cx)))
             .drag_over::<ExternalPaths>(|style, _, _, cx| style.bg(cx.theme().drop_target))
             .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
                 if let Some(path) = paths.paths().first() {
